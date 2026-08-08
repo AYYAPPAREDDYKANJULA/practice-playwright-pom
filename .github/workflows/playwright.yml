@@ -5,10 +5,10 @@ name: Playwright Tests
 concurrency:
   group: playwright-${{ github.ref }}
   cancel-in-progress: true
-  
+
 on:
   push:
-    branches: [main, master]
+    branches: '**'
 
   pull_request:
     branches: [main, master]
