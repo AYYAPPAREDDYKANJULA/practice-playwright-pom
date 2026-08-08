@@ -1,4 +1,4 @@
-name: Playwright Tests
+name: Playwright CI
 
 permissions:
   contents: read
@@ -22,15 +22,15 @@ on:
       environment:
         description: "Select Environment"
         required: true
-        default: "dev"
+        default: dev
         type: choice
         options:
           - dev
           - qa
 
 jobs:
-  test:
-    name: Playwright - ${{ matrix.browser }} - ${{ github.event.inputs.environment || 'dev' }}
+  playwright:
+    name: ${{ matrix.browser }} | ${{ github.event.inputs.environment || 'dev' }}
 
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -56,16 +56,30 @@ jobs:
           node-version: 22
           cache: npm
 
+      - name: Cache Playwright Browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-playwright-
+
       - name: Install Dependencies
         run: npm ci
 
       - name: Install Playwright Browser
         run: npx playwright install --with-deps ${{ matrix.browser }}
 
-      - name: Display Selected Environment
+      - name: Display Versions
         run: |
-          echo "Environment: $TEST_ENV"
-          echo "Browser: ${{ matrix.browser }}"
+          node --version
+          npm --version
+          npx playwright --version
+
+      - name: Display Environment
+        run: |
+          echo "Environment : $TEST_ENV"
+          echo "Browser     : ${{ matrix.browser }}"
 
       - name: Run Playwright Tests
         run: npx playwright test --project=${{ matrix.browser }}
@@ -84,4 +98,13 @@ jobs:
         with:
           name: test-results-${{ matrix.browser }}-${{ env.TEST_ENV }}
           path: test-results/
+          retention-days: 30
+
+      - name: Upload Allure Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-results-${{ matrix.browser }}-${{ env.TEST_ENV }}
+          path: allure-results/
+          if-no-files-found: ignore
           retention-days: 30
