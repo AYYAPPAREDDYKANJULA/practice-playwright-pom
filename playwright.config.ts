@@ -1,5 +1,12 @@
 /// <reference types="node" />
 import { defineConfig, devices } from '@playwright/test';
+import dotenv from 'dotenv';
+
+const env = process.env.TEST_ENV || 'dev';
+
+dotenv.config({
+  path: `.env.${env}`
+});
 
 export default defineConfig({
     testDir: './src/tests',
@@ -14,7 +21,7 @@ export default defineConfig({
     ],
 
     use: {
-        baseURL: process.env.BASE_URL || 'https://www.saucedemo.com',
+        baseURL: process.env.BASE_URL,
         headless: true,
         screenshot: 'only-on-failure',
         video: 'retain-on-failure',
