@@ -1,5 +1,11 @@
+permissions:
+  contents: read
 name: Playwright Tests
 
+concurrency:
+  group: playwright-${{ github.ref }}
+  cancel-in-progress: true
+  
 on:
   push:
     branches: [main, master]
